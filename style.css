@@ -150,3 +150,11 @@ button,.nav-link,.button,.language-toggle,.social a,.contact-list a{touch-action
 .gamehub-visual{background:radial-gradient(circle at 50% 38%,rgba(45,212,191,.3),transparent 42%),linear-gradient(135deg,#042f2e,#0f766e)}
 .project-visual{padding:20px;text-align:center}
 .project-visual small{max-width:90%;text-align:center;line-height:1.5}
+
+/* Fix hero role labels and improve keyboard navigation */
+.role>span:not(:first-child){width:auto;height:auto;background:none;flex:0 1 auto}
+.role>span:first-child{flex:0 0 34px}
+.skip-link{position:fixed;top:8px;left:8px;z-index:200;transform:translateY(-160%);padding:11px 16px;border-radius:9px;background:var(--navy);color:#fff;font-weight:700;box-shadow:var(--shadow)}
+.skip-link:focus{transform:translateY(0)}
+#main-content{scroll-margin-top:90px}
+@media(max-width:600px){.role>span:first-child{flex-basis:22px}}
