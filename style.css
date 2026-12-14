@@ -143,3 +143,10 @@ button,.nav-link,.button,.language-toggle,.social a,.contact-list a{touch-action
   html{scroll-behavior:auto}
   *,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
+
+.madrasa-visual{background:radial-gradient(circle at 50% 38%,rgba(250,204,21,.28),transparent 42%),linear-gradient(135deg,#172554,#1e40af)}
+.personal-ai-visual{background:radial-gradient(circle at 50% 38%,rgba(192,132,252,.32),transparent 42%),linear-gradient(135deg,#1e1b4b,#4338ca)}
+.quiz-visual{background:radial-gradient(circle at 50% 38%,rgba(251,191,36,.3),transparent 42%),linear-gradient(135deg,#422006,#a16207)}
+.gamehub-visual{background:radial-gradient(circle at 50% 38%,rgba(45,212,191,.3),transparent 42%),linear-gradient(135deg,#042f2e,#0f766e)}
+.project-visual{padding:20px;text-align:center}
+.project-visual small{max-width:90%;text-align:center;line-height:1.5}
