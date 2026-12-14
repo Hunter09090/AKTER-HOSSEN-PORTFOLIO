@@ -158,3 +158,9 @@ button,.nav-link,.button,.language-toggle,.social a,.contact-list a{touch-action
 .skip-link:focus{transform:translateY(0)}
 #main-content{scroll-margin-top:90px}
 @media(max-width:600px){.role>span:first-child{flex-basis:22px}}
+
+@media(min-width:981px) and (max-width:1100px){
+  .role{gap:8px;font-size:15px;flex-wrap:nowrap;white-space:nowrap}
+  .role>span:first-child{flex-basis:24px}
+  .hero-grid{gap:34px}
+}
