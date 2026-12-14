@@ -4,39 +4,94 @@
   ready(() => {
     const $ = (s, root = document) => root.querySelector(s);
     const $$ = (s, root = document) => [...root.querySelectorAll(s)];
-    const navbar = $("#navbar"), toggle = $("#menu-toggle"), menu = $("#nav-menu"), top = $("#scroll-top"), loader = $("#page-loader");
-    const closeMenu = () => { if (!menu || !toggle) return; menu.classList.remove("open"); toggle.classList.remove("open"); toggle.setAttribute("aria-expanded", "false"); toggle.setAttribute("aria-label", "Open navigation menu"); };
+    const navbar = $("#navbar"), toggle = $("#menu-toggle"), menu = $("#nav-menu"), top = $("#scroll-top"), loader = $("#page-loader"), languageButton = $("#language-toggle");
+    const closeMenu = () => {
+      if (!menu || !toggle) return;
+      menu.classList.remove("open");
+      toggle.classList.remove("open");
+      toggle.setAttribute("aria-expanded", "false");
+      toggle.setAttribute("aria-label", "Open navigation menu");
+    };
     if (toggle && menu) {
-      toggle.addEventListener("click", e => { e.stopPropagation(); const open = menu.classList.toggle("open"); toggle.classList.toggle("open", open); toggle.setAttribute("aria-expanded", String(open)); toggle.setAttribute("aria-label", open ? "Close navigation menu" : "Open navigation menu"); });
+      toggle.addEventListener("click", (event) => {
+        event.stopPropagation();
+        const open = menu.classList.toggle("open");
+        toggle.classList.toggle("open", open);
+        toggle.setAttribute("aria-expanded", String(open));
+        toggle.setAttribute("aria-label", open ? "Close navigation menu" : "Open navigation menu");
+      });
       $$(".nav-link", menu).forEach(link => link.addEventListener("click", closeMenu));
-      document.addEventListener("click", e => { if (!menu.contains(e.target) && !toggle.contains(e.target)) closeMenu(); });
-      document.addEventListener("keydown", e => { if (e.key === "Escape") closeMenu(); });
+      document.addEventListener("click", event => { if (!menu.contains(event.target) && !toggle.contains(event.target)) closeMenu(); });
+      document.addEventListener("keydown", event => { if (event.key === "Escape") closeMenu(); });
       window.addEventListener("resize", () => { if (window.innerWidth > 980) closeMenu(); }, { passive: true });
     }
-    $$("a[href^='#']").forEach(link => link.addEventListener("click", e => { const target = $(link.getAttribute("href")); if (!target) return; e.preventDefault(); target.scrollIntoView({ behavior: "smooth", block: "start" }); history.replaceState(null, "", link.getAttribute("href")); }));
-    const update = () => { navbar?.classList.toggle("scrolled", scrollY > 35); top?.classList.toggle("visible", scrollY > 550); };
-    update(); window.addEventListener("scroll", update, { passive: true }); top?.addEventListener("click", () => scrollTo({ top: 0, behavior: "smooth" }));
-    const sections = $$("main section[id]"), links = $$(".nav-link");
-    if ("IntersectionObserver" in window) { const observer = new IntersectionObserver(entries => { const item = entries.filter(x => x.isIntersecting).sort((a,b) => b.intersectionRatio-a.intersectionRatio)[0]; if (!item) return; links.forEach(link => link.classList.toggle("active", link.getAttribute("href") === `#${item.target.id}`)); }, { rootMargin: "-25% 0px -60% 0px", threshold: [.05,.2] }); sections.forEach(section => observer.observe(section)); }
-    const reveal = $$("[data-reveal]");
-    reveal.forEach((el, i) => el.style.setProperty("--delay", `${Math.min(i % 6, 5) * 70}ms`));
-    if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) { const observer = new IntersectionObserver((entries, obs) => entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add("revealed"); obs.unobserve(entry.target); } }), { threshold: .08, rootMargin: "0px 0px -35px" }); reveal.forEach(el => observer.observe(el)); } else reveal.forEach(el => el.classList.add("revealed"));
 
-    // Featured interactive project: Escape The Website
-    const projectGrid = $("#projects .projects-grid");
-    if (projectGrid && !$("[data-project='escape-the-website']")) {
-      const card = document.createElement("article");
-      card.className = "project surface";
-      card.dataset.reveal = "";
-      card.dataset.project = "escape-the-website";
-      card.innerHTML = `<div class="project-image" style="background:radial-gradient(circle at 50% 35%,#30376b,#080a13 72%);display:grid;place-items:center;min-height:220px"><div style="text-align:center;font-size:4rem;line-height:1">🧪<div style="font-size:.78rem;font-weight:800;letter-spacing:.14em;margin-top:10px;color:#5ee7ff">AKTER CRAZY LAB</div></div><a href="https://hunter09090.github.io/Akter-Sir-games/escape-the-website/" target="_blank" rel="noopener">Play live ↗</a></div><div class="project-body"><small>INTERACTIVE WEB GAME</small><h3>Escape The Website</h3><p>A browser escape-room game with timed puzzles, lives, hints, achievements, hidden secrets and multiple endings.</p><b>HTML · CSS · JavaScript · Game Logic</b></div>`;
-      projectGrid.appendChild(card);
-      card.style.setProperty("--delay", "120ms");
-      requestAnimationFrame(() => card.classList.add("revealed"));
+    const setLanguage = (language) => {
+      const selected = language === "bn" ? "bn" : "en";
+      document.documentElement.lang = selected;
+      document.body.classList.toggle("lang-bn", selected === "bn");
+      $$("[data-en][data-bn]").forEach(element => {
+        const value = element.dataset[selected];
+        if (value !== undefined) element.innerHTML = value;
+      });
+      if (languageButton) {
+        languageButton.textContent = selected === "bn" ? "English" : "বাংলা";
+        languageButton.setAttribute("aria-label", selected === "bn" ? "Switch language to English" : "বাংলায় পরিবর্তন করুন");
+      }
+      const title = $("title[data-en][data-bn]");
+      if (title) document.title = title.dataset[selected];
+      const description = $('meta[name="description"]');
+      if (description) description.content = selected === "bn"
+        ? "আকতার হোসেন — কক্সবাজারের শিক্ষক, ডিজিটাল ক্রিয়েটর ও ওয়েব ডেভেলপার।"
+        : "Akter Hossen — educator, digital creator and web developer from Cox's Bazar, Bangladesh.";
+      try { localStorage.setItem("akter-portfolio-language", selected); } catch (_) {}
+    };
+    let savedLanguage = "en";
+    try { savedLanguage = localStorage.getItem("akter-portfolio-language") || "en"; } catch (_) {}
+    setLanguage(savedLanguage);
+    languageButton?.addEventListener("click", () => setLanguage(document.documentElement.lang === "bn" ? "en" : "bn"));
+
+    $$("a[href^='#']").forEach(link => link.addEventListener("click", event => {
+      const target = $(link.getAttribute("href"));
+      if (!target) return;
+      event.preventDefault();
+      target.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+      history.replaceState(null, "", link.getAttribute("href"));
+    }));
+
+    const update = () => {
+      navbar?.classList.toggle("scrolled", scrollY > 35);
+      top?.classList.toggle("visible", scrollY > 550);
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    top?.addEventListener("click", () => scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
+
+    const sections = $$("main section[id]"), links = $$(".nav-link");
+    if ("IntersectionObserver" in window) {
+      const navObserver = new IntersectionObserver(entries => {
+        const item = entries.filter(entry => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (!item) return;
+        links.forEach(link => link.classList.toggle("active", link.getAttribute("href") === "#" + item.target.id));
+      }, { rootMargin: "-25% 0px -60% 0px", threshold: [.05, .2] });
+      sections.forEach(section => navObserver.observe(section));
     }
 
+    const reveal = $$("[data-reveal]");
+    reveal.forEach((element, index) => element.style.setProperty("--delay", String(Math.min(index % 6, 5) * 70) + "ms"));
+    if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const revealObserver = new IntersectionObserver((entries, observer) => entries.forEach(entry => {
+        if (entry.isIntersecting) { entry.target.classList.add("revealed"); observer.unobserve(entry.target); }
+      }), { threshold: .08, rootMargin: "0px 0px -35px" });
+      reveal.forEach(element => revealObserver.observe(element));
+    } else reveal.forEach(element => element.classList.add("revealed"));
+
     $("#footer-year")?.replaceChildren(String(new Date().getFullYear()));
-    $$('a[target="_blank"]').forEach(a => a.rel = "noopener noreferrer");
-    if (loader) { window.addEventListener("load", () => { loader.classList.add("hidden"); setTimeout(() => loader.remove(), 700); }, { once: true }); }
+    $$('a[target="_blank"]').forEach(anchor => anchor.rel = "noopener noreferrer");
+    if (loader) {
+      const hideLoader = () => { loader.classList.add("hidden"); window.setTimeout(() => loader.remove(), 700); };
+      if (document.readyState === "complete") hideLoader();
+      else window.addEventListener("load", hideLoader, { once: true });
+    }
   });
 })();
