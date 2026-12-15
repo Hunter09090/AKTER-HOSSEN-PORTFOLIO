@@ -86,6 +86,57 @@
       reveal.forEach(element => revealObserver.observe(element));
     } else reveal.forEach(element => element.classList.add("revealed"));
 
+
+    // Persistent light/dark theme.
+    const themeButton = $("#theme-toggle");
+    const setTheme = (theme) => {
+      const dark = theme === "dark";
+      document.body.classList.toggle("dark-mode", dark);
+      if (themeButton) {
+        themeButton.textContent = dark ? "☀" : "☾";
+        themeButton.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
+        themeButton.title = dark ? "Switch to light theme" : "Switch to dark theme";
+      }
+      const themeMeta = $('meta[name="theme-color"]');
+      if (themeMeta) themeMeta.content = dark ? "#080f1d" : "#f5f2ea";
+      try { localStorage.setItem("akter-portfolio-theme", dark ? "dark" : "light"); } catch (_) {}
+    };
+    let savedTheme = "light";
+    try { savedTheme = localStorage.getItem("akter-portfolio-theme") || "light"; } catch (_) {}
+    setTheme(savedTheme);
+    themeButton?.addEventListener("click", () => setTheme(document.body.classList.contains("dark-mode") ? "light" : "dark"));
+
+    // Contact messages are composed in WhatsApp; this site does not store submissions.
+    const contactForm = $("#contact-form");
+    contactForm?.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (!contactForm.reportValidity()) return;
+      const name = $("#contact-name")?.value.trim() || "";
+      const email = $("#contact-email")?.value.trim() || "";
+      const message = $("#contact-message")?.value.trim() || "";
+      const lines = ["Hello Akter,", "", "My name: " + name, email ? "Email: " + email : "", "", message].filter(Boolean);
+      const status = $("#form-status");
+      if (status) status.textContent = document.documentElement.lang === "bn" ? "WhatsApp-এ বার্তাটি যাচাই করে পাঠিয়ে দিন।" : "Review your message in WhatsApp and press Send.";
+      window.open("https://wa.me/8801884197276?text=" + encodeURIComponent(lines.join("\n")), "_blank", "noopener,noreferrer");
+    });
+
+    // Reading progress indicator.
+    const progress = $("#scroll-progress span");
+    const updateProgress = () => {
+      if (!progress) return;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const amount = max > 0 ? Math.min(100, Math.max(0, window.scrollY / max * 100)) : 0;
+      progress.style.width = amount + "%";
+    };
+    updateProgress();
+    window.addEventListener("scroll", updateProgress, { passive: true });
+    window.addEventListener("resize", updateProgress, { passive: true });
+
+    // Installable/offline support for the static portfolio.
+    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}), { once: true });
+    }
+
     $("#footer-year")?.replaceChildren(String(new Date().getFullYear()));
     $$('a[target="_blank"]').forEach(anchor => anchor.rel = "noopener noreferrer");
     if (loader) {
